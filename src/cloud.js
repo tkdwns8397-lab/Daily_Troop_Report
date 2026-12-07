@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, setPersistence, browserSessionPersistence, onAuthStateChanged, signInWithEmailAndPassword, signOut, connectAuthEmulator } from 'firebase/auth';
 import { getFirestore, doc, collection, getDocFromServer, getDocsFromServer, orderBy, query, limit, onSnapshot, runTransaction, serverTimestamp, connectFirestoreEmulator } from 'firebase/firestore';
+import aliases from './login-ids.json';
 import { koreaDay } from './report.js';
 
 const config = {
@@ -19,7 +20,9 @@ if (localTest) {
 export const session = callback => onAuthStateChanged(auth, callback);
 export async function login(email, pass) {
   await setPersistence(auth, browserSessionPersistence);
-  return signInWithEmailAndPassword(auth, email, pass);
+  const id = email.trim().toLowerCase();
+  const address = Object.hasOwn(aliases, id) ? aliases[id] : id;
+  return signInWithEmailAndPassword(auth, address, pass);
 }
 export const logout = () => signOut(auth);
 export async function member(uid) {

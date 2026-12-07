@@ -1,4 +1,4 @@
-const name = 'dtr-v4-838657b8d8131718';
+const name = 'dtr-v4-79891edf48bcd7d1';
 const paths = ["index.html","style.css","assets/app.js","local-report.html","manifest.json","icon192.png","icon512.png"].map(p => new URL(p,self.registration.scope).href);
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(name);

@@ -16,8 +16,8 @@ function notice(text = '', error = false) { $('message').textContent = text; $('
 function explain(err) {
   if (location.hostname === '127.0.0.1') console.warn(err.code || 'app', err.message);
   const reasons = {
-    'auth/invalid-credential':'이메일과 비밀번호를 확인하세요.', 'auth/user-not-found':'이메일과 비밀번호를 확인하세요.',
-    'auth/wrong-password':'이메일과 비밀번호를 확인하세요.', 'auth/too-many-requests':'로그인 시도가 많습니다. 잠시 후 다시 시도하세요.',
+    'auth/invalid-credential':'아이디와 비밀번호를 확인하세요.', 'auth/user-not-found':'아이디와 비밀번호를 확인하세요.',
+    'auth/wrong-password':'아이디와 비밀번호를 확인하세요.', 'auth/too-many-requests':'로그인 시도가 많습니다. 잠시 후 다시 시도하세요.',
     'auth/network-request-failed':'인터넷 연결을 확인하세요.', 'permission-denied':'보고 권한이 없습니다. 관리자에게 계정의 담당 단위와 Firestore 규칙을 확인해 달라고 요청하세요.',
     'unavailable':'서버와 연결할 수 없습니다. 인터넷 연결을 확인한 뒤 다시 시도하세요.',
     'auth/operation-not-allowed':'Firebase에서 이메일/비밀번호 로그인을 활성화해 주세요.'

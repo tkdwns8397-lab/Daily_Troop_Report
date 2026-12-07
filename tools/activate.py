@@ -15,6 +15,8 @@ RULES = "https://firebaserules.googleapis.com/v1/"
 AUTH = "https://identitytoolkit.googleapis.com/v1/" + BASE + "/accounts"
 DB = "https://firestore.googleapis.com/v1/" + BASE + "/databases/(default)"
 ROLES = {"hq": "본부", "p1": "1소대", "p2": "2소대", "mortar": "박격포반", "company": "중대"}
+ALIASES = {"hq": "hq", "p1": "1p", "p2": "2p", "mortar": "mortar", "company": "company"}
+ADDRESSES = json.loads((Path(__file__).parent.parent / "src" / "login-ids.json").read_text())
 TOKEN = None
 PRIVATE = Path.home() / ".config" / PROJECT / "accounts.json"
 
@@ -61,8 +63,11 @@ def publish_rules():
 def credentials():
     PRIVATE.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     if not PRIVATE.exists():
+        existing = api("POST", AUTH + ":lookup", {"email": list(ADDRESSES.values())}).get("users", [])
+        if existing:
+            raise RuntimeError("담당 계정이 이미 등록되어 있습니다. 기존 로그인 정보를 사용하세요. 계정 배정은 Firebase 관리자 콘솔에서 확인하세요.")
         rows = {key: {"uid": "dtr-" + secrets.token_hex(16),
-                      "email": key + "-" + secrets.token_hex(5) + "@dailytroopreport.invalid",
+                      "alias": ALIASES[key], "email": ADDRESSES[ALIASES[key]],
                       "password": "Dt7!" + secrets.token_urlsafe(20)} for key in ROLES}
         # Save before sending any request so a retry reuses the same accounts.
         with os.fdopen(os.open(PRIVATE, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as f:
