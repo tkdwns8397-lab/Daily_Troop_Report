@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function member() {
+      return get(/databases/$(database)/documents/dtrMembers/$(request.auth.uid)).data;
+    }
+    function unitId(unit) { return unit in ['hq', 'p1', 'p2', 'mortar']; }
+    function assigned(unit) { return member().role == 'unit' && member().unit == unit; }
+    function reportOk() {
+      let r = request.resource.data;
+      return r.keys().hasAll(['total','entries','extra','revision','author','updatedAt'])
+        && r.keys().hasOnly(['total','entries','extra','revision','author','updatedAt'])
+        && r.total is int && r.total >= 0 && r.total <= 9999
+        && r.entries is string && r.entries.size() <= 50000
+        && (r.entries == '' || (r.entries.matches('[^\\t\\r\\n]+\\t[^\\t\\r\\n]+(\\n[^\\t\\r\\n]+\\t[^\\t\\r\\n]+)*')
+             && r.entries.split('\\n').size() <= r.total))
+        && r.extra is string && r.extra.size() <= 2000
+        && r.revision is int && r.author == request.auth.uid && r.updatedAt == request.time;
+    }
+    function todayInKorea(day) {
+      let t = request.time + duration.value(9, 'h');
+      let parts = day.split('-');
+      return day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && int(parts[0]) == t.year()
+        && int(parts[1]) == t.month() && int(parts[2]) == t.day();
+    }
+    match /dtrMembers/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+    match /dtrUnits/{unit}/reports/{day} {
+      allow read: if request.auth != null && unitId(unit) && (member().role == 'company' || assigned(unit));
+      allow create, update: if request.auth != null && unitId(unit) && assigned(unit)
+        && todayInKorea(day) && reportOk()
+        && ((!exists(/databases/$(database)/documents/dtrUnits/$(unit)/reports/$(day)) && request.resource.data.revision == 1)
+            || (resource != null && request.resource.data.revision == resource.data.revision + 1));
+    }
+  }
+}
